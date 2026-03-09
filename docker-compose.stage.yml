@@ -12,29 +12,41 @@ x-django-build: &django-build
       REQUIREMENT_FILE: $REQUIREMENT_FILE
 
 services:
-  celery:
-    <<: [*django-build, *common]
-    command: bash -c "NEW_RELIC_CONFIG_FILE=newrelic.ini newrelic-admin run-program celery -A $PROJECT worker -l info"
-    depends_on:
-      - django
-      - redis
+  infisical-agent:
+    image: infisical/infisical:v0.8.93
+    entrypoint: ["/bin/sh", "/scripts/infisical-agent-entrypoint.sh"]
     env_file:
       - .env
     volumes:
+      - ./scripts:/scripts:ro
+      - infisical-secrets:/secrets
+    restart: unless-stopped
+
+  celery:
+    <<: [*django-build, *common]
+    command: bash -c "NEW_RELIC_CONFIG_FILE=newrelic.ini newrelic-admin run-program celery -A $PROJECT worker -l info"
+    entrypoint: ["/bin/sh", "/code/scripts/docker-entrypoint.sh"]
+    depends_on:
+      - django
+      - redis
+      - infisical-agent
+    volumes:
       - ./:/code
       - ${PROJECT}_media_volume:/code/media
+      - infisical-secrets:/secrets:ro
 
   celery_beat:
     <<: [*django-build, *common]
     command: bash -c "NEW_RELIC_CONFIG_FILE=newrelic.ini newrelic-admin run-program celery -A $PROJECT beat -l info --scheduler django_celery_beat.schedulers:DatabaseScheduler"
+    entrypoint: ["/bin/sh", "/code/scripts/docker-entrypoint.sh"]
     depends_on:
       - django
       - redis
-    env_file:
-      - .env
+      - infisical-agent
     volumes:
       - ./:/code
       - ${PROJECT}_media_volume:/code/media
+      - infisical-secrets:/secrets:ro
 
   certbot:
     image: certbot/certbot
@@ -47,30 +59,32 @@ services:
   django:
     <<: [*django-build, *common]
     command: bash -c "NEW_RELIC_CONFIG_FILE=newrelic.ini newrelic-admin run-program gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers $GUNICORN_WORKERS --worker-class gthread --threads $GUNICORN_THREADS"
+    entrypoint: ["/bin/sh", "/code/scripts/docker-entrypoint.sh"]
     ports:
       - "8000"
-    env_file:
-      - .env
     volumes:
       - ./:/code
       - ${PROJECT}_static_volume:/code/static
       - ${PROJECT}_media_volume:/code/media
+      - infisical-secrets:/secrets:ro
     depends_on:
       - postgres
       - redis
+      - infisical-agent
 
   flower:
     <<: [*django-build, *common]
     command: bash -c "NEW_RELIC_CONFIG_FILE=newrelic.ini newrelic-admin run-program celery -A $PROJECT flower --conf=/code/config/settings/flowerconfig.py"
+    entrypoint: ["/bin/sh", "/code/scripts/docker-entrypoint.sh"]
     ports:
       - "5555"
     depends_on:
       - celery
       - redis
-    env_file:
-      - .env
+      - infisical-agent
     volumes:
       - .:/code/
+      - infisical-secrets:/secrets:ro
 
   newrelic:
     image: newrelic/infrastructure:latest
@@ -99,15 +113,11 @@ services:
     depends_on:
       - django
       - flower
-    env_file:
-      - .env
     command: '/bin/sh -c ''while :; do sleep 6h & wait $${!}; nginx -s reload; done & nginx -g "daemon off;"'''
     <<: *common
 
   postgres:
     image: postgres:15.4-bookworm
-    env_file:
-      - .env
     ports:
       - "5432"
     volumes:
@@ -127,3 +137,4 @@ volumes:
   project_redis_data:
   project_static_volume:
   project_media_volume:
+  infisical-secrets:
