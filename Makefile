@@ -7,6 +7,7 @@ stage_compose  := docker compose -f docker-compose.stage.yml
 prod_compose   := docker compose -f docker-compose.prod.yml
 test_compose   := docker compose -f docker-compose.test.yml --env-file config/env/.test
 success        := success
+secrets        := . /secrets/app.env &&
 
 %.all: %.build %.up.d
 	@echo $(success)
@@ -37,29 +38,29 @@ cr:
 	@$($@_compose) down
 
 %.dcshell:
-	@$($*_compose) exec django bash -c '. /secrets/app.env && exec bash'
+	@$($*_compose) exec django bash -c '$(secrets) exec bash'
 
 %.sp:
-	@$($*_compose) exec django sh -c '. /secrets/app.env && python manage.py shell_plus'
+	@$($*_compose) exec django sh -c '$(secrets) python manage.py shell_plus'
 
 %.attach:
 	@docker attach $*
 
 %.makemigrations:
-	@$($*_compose) exec django sh -c '. /secrets/app.env && python manage.py makemigrations'
+	@$($*_compose) exec django sh -c '$(secrets) python manage.py makemigrations'
 
 %.migrate:
-	@$($*_compose) exec django sh -c '. /secrets/app.env && python manage.py migrate'
+	@$($*_compose) exec django sh -c '$(secrets) python manage.py migrate'
 
 %.collectstatic:
-	@$($*_compose) exec django sh -c '. /secrets/app.env && python manage.py collectstatic --noinput'
+	@$($*_compose) exec django sh -c '$(secrets) python manage.py collectstatic --noinput'
 
 test:
 	@$($@_compose) up --build -d django
-	@$($@_compose) exec -T django sh -c '. /secrets/app.env && python manage.py migrate'
-	@$($@_compose) exec -T django sh -c '. /secrets/app.env && python manage.py collectstatic --no-input'
-	@$($@_compose) exec -T django sh -c '. /secrets/app.env && python -m coverage run --source=. manage.py test --no-input'
-	@$($@_compose) exec -T django sh -c '. /secrets/app.env && python -m coverage html -d htmlcov'
+	@$($@_compose) exec -T django sh -c '$(secrets) python manage.py migrate'
+	@$($@_compose) exec -T django sh -c '$(secrets) python manage.py collectstatic --no-input'
+	@$($@_compose) exec -T django sh -c '$(secrets) python -m coverage run --source=. manage.py test --no-input'
+	@$($@_compose) exec -T django sh -c '$(secrets) python -m coverage html -d htmlcov'
 	@$($@_compose) down --remove-orphans
 
 %.psql:

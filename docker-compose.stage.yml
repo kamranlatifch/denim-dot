@@ -13,7 +13,8 @@ x-django-build: &django-build
 
 services:
   infisical-agent:
-    image: infisical/infisical:v0.8.93
+    image: infisical/infisical:latest
+    user: "root"
     entrypoint: ["/bin/sh", "/scripts/infisical-agent-entrypoint.sh"]
     env_file:
       - .env
@@ -118,10 +119,16 @@ services:
 
   postgres:
     image: postgres:15.4-bookworm
+    entrypoint: ["/bin/sh", "/scripts/docker-entrypoint.sh", "docker-entrypoint.sh"]
+    command: postgres
     ports:
       - "5432"
     volumes:
       - ${PROJECT}_postgres_data:/var/lib/postgresql/data/
+      - ./scripts:/scripts:ro
+      - infisical-secrets:/secrets:ro
+    depends_on:
+      - infisical-agent
     <<: *common
 
   redis:

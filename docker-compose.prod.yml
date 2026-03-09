@@ -13,7 +13,8 @@ x-django-build: &django-build
 
 services:
   infisical-agent:
-    image: infisical/infisical:v0.8.93
+    image: infisical/infisical:latest
+    user: "root"
     entrypoint: ["/bin/sh", "/scripts/infisical-agent-entrypoint.sh"]
     env_file:
       - .env
