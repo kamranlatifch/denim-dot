@@ -31,28 +31,7 @@
 
 ### Environment Setup
 
-#### 1. Infisical Setup (Secret Management)
-
-- Create a new project on [Infisical](https://infisical.com)
-- Create a folder named `ENV` and add all app secrets under it (e.g. `DJANGO_SECRET_KEY`, `DATABASE_URL`, `DB_PASSWORD`, `POSTGRES_PASSWORD`, etc.) — refer to `config/env/.env.example` for the full list of variables needed per environment
-- Go to `Project → Access Control → Machine Identities → Universal Auth` and create a Machine Identity — copy the `CLIENT_ID` and `CLIENT_SECRET`
-
-#### 2. Local `.env` File
-
-- Copy the example file: `cp config/env/.env.example .env`
-- `.env` should contain **only** the Infisical bootstrap credentials — all other secrets live in Infisical cloud:
-
-```
-INFISICAL_HOST=https://your-infisical-host.com
-INFISICAL_PROJECT_ID=<your-project-id>
-INFISICAL_PROJECT_SLUG=<your-project-slug>
-INFISICAL_ENVIRONMENT_SLUG=dev        # change to staging/prod on respective servers
-INFISICAL_SECRET_PATH=/
-INFISICAL_CLIENT_ID=<your-client-id>
-INFISICAL_CLIENT_SECRET=<your-client-secret>
-```
-
-> The Infisical agent sidecar reads these credentials at startup, fetches all secrets, and writes them to a shared volume. App containers source that file before launching — no secrets are baked into images or committed to git. See `Infisical_agent.md` for full architecture details.
+This project uses **Infisical** for secret management. See **[Infisical_Setup.md](./Infisical_Setup.md)** for the full step-by-step setup guide.
 
 ### Pre Commit Hook
 

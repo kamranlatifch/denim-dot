@@ -30,6 +30,9 @@ secrets        := . /secrets/app.env &&
 %.restart:
 	@$($*_compose) restart
 
+%.secret.reload:
+	@$($*_compose) restart django celery celery_beat flower
+
 %.logs:
 	@$($*_compose) logs -f
 
