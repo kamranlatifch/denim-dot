@@ -12,7 +12,7 @@ secrets        := . /secrets/app.env &&
 %.all: %.build %.up.d
 	@echo $(success)
 
-%.deploy: %.build %.down %.up.d %.migrate %.collectstatic
+%.deploy: %.build %.down %.secrets.wait %.up.d %.secret.reload %.migrate %.collectstatic
 	@echo $(success)
 
 %.build:
@@ -32,6 +32,12 @@ secrets        := . /secrets/app.env &&
 
 %.secret.reload:
 	@$($*_compose) restart django celery celery_beat flower
+
+%.secrets.wait:
+	@$($*_compose) up -d infisical-agent
+	@echo "Waiting for Infisical secrets..."
+	@until $($*_compose) exec -T infisical-agent sh -c '[ -s /secrets/app.env ]'; do sleep 2; done
+	@echo "Infisical secrets ready."
 
 %.logs:
 	@$($*_compose) logs -f
