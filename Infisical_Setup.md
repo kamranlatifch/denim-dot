@@ -130,6 +130,8 @@ make dev.up.d        # detached (background)
 
 The Infisical agent starts first, fetches all secrets for the configured environment, and writes them to a shared volume. All other containers wait for the secrets file before starting.
 
+> TODO (during setup): Validate the `make *.secret.reload` behavior against your selected compose file. It restarts only services that exist in that environment (some environments may omit `celery`, `celery_beat`, or `flower`).
+
 ---
 
 ## Verifying It Works
