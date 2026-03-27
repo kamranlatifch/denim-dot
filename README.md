@@ -31,8 +31,7 @@
 
 ### Environment Setup
 
-- Copy ENV file `cp config/env/.env.example .env`
-- Update env variables
+This project uses **Infisical** for secret management. See **[Infisical_Setup.md](./Infisical_Setup.md)** for the full step-by-step setup guide.
 
 ### Pre Commit Hook
 

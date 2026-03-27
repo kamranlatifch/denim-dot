@@ -1,0 +1,55 @@
+# =============================================================================
+# Infisical — secrets reference
+# =============================================================================
+# Add these key-value pairs inside the ENV folder in each Infisical environment.
+# Path: <environment> → ENV folder → add secrets here
+# Values marked with (* per env) differ between dev / staging / prod.
+#
+# Do NOT commit real values. This file is a reference template only.
+# =============================================================================
+
+########## DJANGO
+ENV=dev                                          # * per env: dev / staging / prod
+BASE_URL=http://localhost:8000                   # * per env
+DJANGO_ALLOWED_HOSTS=*                           # * per env
+DJANGO_CSRF_TRUSTED_ORIGINS=http://localhost:8000  # * per env
+DJANGO_SETTINGS_MODULE=config.settings.dev       # * per env: .dev / .stage / .prod
+DJANGO_SECRET_KEY=<your-django-secret-key>
+DJANGO_SENTRY_DSN=
+
+########## DATABASE
+DB_ENGINE=django.db.backends.postgresql
+DB_HOST=postgres
+DB_PORT=5432
+DB_NAME=project
+DB_USER=postgres
+DB_PASSWORD=<your-db-password>
+
+########## POSTGRES INIT
+POSTGRES_DB=project
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=<your-db-password>
+
+########## REDIS
+REDIS_URL=redis://redis:6379
+
+########## FLOWER
+FLOWER_USERNAME=admin
+FLOWER_PASSWORD=<your-flower-password>
+
+########## AUTH
+ACCESS_TOKEN_LIFETIME_IN_SECS=300
+REFRESH_TOKEN_LIFETIME_IN_SECS=86400
+
+########## EMAIL
+DEFAULT_FROM_EMAIL=
+SENDGRID_API_KEY=
+
+########## FEATURE FLAGS
+ENABLE_OTP=True
+
+########## NGINX
+SERVER_NAME=example.com                          # * per env
+
+########## NEWRELIC
+NRIA_LICENSE_KEY=
