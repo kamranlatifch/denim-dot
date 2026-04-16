@@ -31,7 +31,14 @@ secrets        := . /secrets/app.env &&
 	@$($*_compose) restart
 
 %.secret.reload:
-	@$($*_compose) restart django celery celery_beat flower
+	@set -e; \
+	available_services="$($*_compose config --services)"; \
+	available_services="${available_services//$'\n'/ }"; \
+	for service in django celery celery_beat flower; do \
+		if [[ " $$available_services " == *" $$service "* ]]; then \
+			$($*_compose) restart "$$service"; \
+		fi; \
+	done; \
 
 %.secrets.wait:
 	@$($*_compose) up -d infisical-agent
