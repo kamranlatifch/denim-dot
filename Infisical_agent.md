@@ -175,6 +175,24 @@ The agent reads this variable at startup and fetches secrets for the correct env
 
 ---
 
+## Variables Consumed by Compose `command:`
+
+If a variable is used inside a compose `command:` string, escape it as `$$VAR` so Docker
+Compose passes it through and expansion happens inside the container at runtime.
+
+For gunicorn, use:
+
+```bash
+--workers $$GUNICORN_WORKERS --threads $$GUNICORN_THREADS
+```
+
+This ensures values sourced from `/secrets/app.env` are used when the process starts.
+
+Do not apply this to bootstrap variables that Compose must read before containers start
+(for example `PROJECT`, `REQUIREMENT_FILE`, and `INFISICAL_*` in `.env`).
+
+---
+
 ## Debugging
 
 **Check what the agent wrote:**

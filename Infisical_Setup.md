@@ -101,8 +101,6 @@ Your `.env` should look like this:
 # Docker Compose bootstrap
 PROJECT=your-project-name
 REQUIREMENT_FILE=config/requirements/dev.txt
-GUNICORN_WORKERS=2
-GUNICORN_THREADS=2
 
 # Infisical credentials
 INFISICAL_HOST=https://app.infisical.com          # or your self-hosted URL
@@ -118,6 +116,9 @@ Set `INFISICAL_ENVIRONMENT_SLUG` to match the server:
 - Local dev machine → `dev`
 - Staging server → `staging`
 - Production server → `prod`
+
+For variables consumed by compose `command:` (for example gunicorn workers/threads),
+see the escape pattern note in `Infisical_agent.md`.
 
 ---
 

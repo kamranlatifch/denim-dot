@@ -2,6 +2,7 @@
 set -e
 
 mkdir -p /tmp/credentials /secrets
+rm -f /secrets/app.env
 
 printf '%s' "${INFISICAL_CLIENT_ID}" > /tmp/credentials/client-id
 printf '%s' "${INFISICAL_CLIENT_SECRET}" > /tmp/credentials/client-secret
