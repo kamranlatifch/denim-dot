@@ -1,7 +1,7 @@
 # 🛡️ ORGANIZATION-WIDE ENGINEERING STANDARDS
 
 > These standards apply to **ALL repositories** in the organization.
-> PR-Agent will use these as binding rules when reviewing code.
+> AI coding assistants should treat these as binding rules when working in this repository.
 
 ---
 

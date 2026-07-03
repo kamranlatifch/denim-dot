@@ -1,23 +1,3 @@
-# 🤖 AI Generated Summary
-
-## PR Type
-
-pr_agent:type
-
-## Summary
-
-pr_agent:summary
-
-## Walkthrough
-
-pr_agent:walkthrough
-
-## Diagram
-
-pr_agent:diagram
-
----
-
 # 📝 User Notes
 
 ## How Has This Been Tested?

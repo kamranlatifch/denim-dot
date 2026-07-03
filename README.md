@@ -2,8 +2,6 @@
 
 > **Note:** For instructions on setting up a Generative AI project using this boilerplate, see [config/GENAI_SETUP.md](config/GENAI_SETUP.md).
 
-> For automated AI-powered code reviews on pull requests, see the **[PR-Agent Setup Guide](./PR_AGENT_SETUP.md)**.
-
 ## Required Changes
 
 - `project/`: change `project` with actual project name.
@@ -18,20 +16,13 @@
 - `config/settings/sentry.py`: change `project` with actual project name.
 - `config/env/.env.example`: change `project` with actual project name.
 - `pyproject.toml`: change `project` with actual project name.
-- `tasks.yml`: change following in ansible-playbook
-  - `<host-group-name>`: specify host group name
-  - `<repo-url>`: specify repository URL
-  - `<branch-name>`: specify branch name
-  - `<project-dir>`: specify project directory/path to clone into
-  - `<make-target>`: specify target name for `make` command
-  - `<env-name>`: specify environment name
 - `docker-compose.dev.yml`: change `project` with actual project name in volumes section.
 - `docker-compose.stage.yml`: change `project` with actual project name in volumes section.
 - `README.md`: remove section "Required Changes"
 
 ### Environment Setup
 
-This project uses **Infisical** for secret management. See **[Infisical_Setup.md](./Infisical_Setup.md)** for the full step-by-step setup guide.
+This project uses **Infisical** for secret management. See **[docs/infisical/Infisical_Setup.md](./docs/infisical/Infisical_Setup.md)** for the full step-by-step setup guide.
 
 ### Pre Commit Hook
 
