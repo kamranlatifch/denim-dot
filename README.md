@@ -1,6 +1,6 @@
 # Project Boilerplate
 
-> **Note:** For instructions on setting up a Generative AI project using this boilerplate, see [config/GENAI_SETUP.md](config/GENAI_SETUP.md).
+> **Note:** For instructions on setting up a Generative AI project using this boilerplate, see [docs/GENAI_SETUP.md](docs/GENAI_SETUP.md).
 
 ## Required Changes
 
