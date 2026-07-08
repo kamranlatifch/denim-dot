@@ -59,7 +59,7 @@ services:
 
   django:
     <<: [*django-build, *common]
-    command: bash -c "NEW_RELIC_CONFIG_FILE=newrelic.ini newrelic-admin run-program gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers $$GUNICORN_WORKERS --worker-class gthread --threads $$GUNICORN_THREADS"
+    command: bash -c "NEW_RELIC_CONFIG_FILE=newrelic.ini newrelic-admin run-program gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers $GUNICORN_WORKERS --worker-class gthread --threads $GUNICORN_THREADS"
     entrypoint: ["/bin/sh", "/code/scripts/docker-entrypoint.sh"]
     ports:
       - "8000"
