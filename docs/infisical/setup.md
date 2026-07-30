@@ -70,6 +70,10 @@ Variables marked `# * per env` in that file are the ones that differ between env
 
 > **Note on JSON values:** If any secret value is a JSON string (e.g. `VAPID_CLAIMS`), use double quotes inside the value — not single quotes. Infisical stores raw strings; single-quoted JSON is invalid.
 
+> **Note on AWS S3 variables:** `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_STORAGE_BUCKET_NAME`, `AWS_S3_CUSTOM_DOMAIN`, `AWS_STATIC_LOCATION`, and `AWS_MEDIA_LOCATION` are only read by `config/settings/s3.py` (imported into `config.settings.prod` for S3-backed static/media storage). They're not needed in the `dev` or `staging` environments.
+>
+> **Bucket prerequisite:** `config/settings/s3.py` sets `AWS_DEFAULT_ACL = None`, which assumes the bucket has Object Ownership set to "ACLs disabled" (AWS's own recommended default for new buckets) and relies on a bucket policy (not per-object ACLs) to grant public read access to static/media files. When provisioning the real prod bucket, disable ACLs and attach a bucket policy allowing `s3:GetObject` on `arn:aws:s3:::<bucket-name>/*` — without it, uploaded files will 403 even though the app itself works correctly.
+
 ---
 
 ## Step 5 — Create a Machine Identity

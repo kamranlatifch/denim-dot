@@ -48,6 +48,14 @@ BREVO_API_KEY=
 ########## FEATURE FLAGS
 ENABLE_OTP=True
 
+########## AWS S3 (prod only — static/media storage)
+AWS_ACCESS_KEY_ID=<your-aws-access-key-id>
+AWS_SECRET_ACCESS_KEY=<your-aws-secret-access-key>
+AWS_STORAGE_BUCKET_NAME=<your-s3-bucket-name>
+AWS_S3_CUSTOM_DOMAIN=<your-s3-bucket-name>.s3.amazonaws.com  # non-us-east-1 buckets: <bucket>.s3.<region>.amazonaws.com
+AWS_STATIC_LOCATION=static
+AWS_MEDIA_LOCATION=media
+
 ########## NGINX
 SERVER_NAME=example.com                          # * per env
 

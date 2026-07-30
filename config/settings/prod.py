@@ -1,5 +1,6 @@
 from .base import *  # noqa
 from .brevo import *  # noqa
+from .s3 import *  # noqa
 from .sentry import *  # noqa
 
 
