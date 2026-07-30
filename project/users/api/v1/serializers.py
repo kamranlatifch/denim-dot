@@ -8,6 +8,9 @@ from rest_framework import serializers
 
 
 class RegisterSerializer(DJRestAuthRegisterSerializer):
+    # Must override here: ACCOUNT_SIGNUP_FIELDS can't include "username" (no username field on User),
+    # and dj-rest-auth treats any field missing from ACCOUNT_SIGNUP_FIELDS as required.
+    username = serializers.CharField(required=False, allow_blank=True)
     first_name = serializers.CharField(max_length=255)
     last_name = serializers.CharField(max_length=255)
 
