@@ -62,3 +62,73 @@ class ProductTests(TestCase):
         self.assertEqual(product.total_stock, 5)
         self.assertEqual(product.available(30, 30), 1)
         self.assertEqual(product.available(32, 30), 0)
+
+
+class CatalogAPITests(TestCase):
+    def setUp(self):
+        self.product = make_product(is_live=True)
+        StockItem.objects.create(product=self.product, waist=30, length=30, quantity=1)
+        StockItem.objects.create(product=self.product, waist=32, length=32, quantity=0)
+
+    def test_list_is_public_and_paginated(self):
+        res = self.client.get("/api/v1/catalog/products/")
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.json()["count"], 1)
+        row = res.json()["results"][0]
+        self.assertEqual(row["code"], "DL4478")
+        self.assertEqual(row["discount_percent"], 38)
+        self.assertTrue(row["in_stock"])
+
+    def test_hidden_products_are_not_listed(self):
+        Product.objects.update(is_live=False)
+        self.assertEqual(self.client.get("/api/v1/catalog/products/").json()["count"], 0)
+        res = self.client.get(f"/api/v1/catalog/products/{self.product.slug}/")
+        self.assertEqual(res.status_code, 404)
+
+    def test_detail_includes_stock_matrix(self):
+        res = self.client.get(f"/api/v1/catalog/products/{self.product.slug}/")
+        self.assertEqual(res.status_code, 200)
+        cells = {(c["waist"], c["length"]): c["in_stock"] for c in res.json()["stock"]}
+        self.assertEqual(cells, {(30, 30): True, (32, 32): False})
+
+    def test_size_filter_matches_same_stock_row(self):
+        url = "/api/v1/catalog/products/"
+        self.assertEqual(self.client.get(url, {"waist": 30, "length": 30}).json()["count"], 1)
+        # W32 and L30 both exist on this product, but never together in stock.
+        self.assertEqual(self.client.get(url, {"waist": 32, "length": 30}).json()["count"], 0)
+        # W32 x L32 exists but is sold out.
+        self.assertEqual(self.client.get(url, {"waist": 32, "length": 32}).json()["count"], 0)
+
+    def test_filters_and_search(self):
+        url = "/api/v1/catalog/products/"
+        self.assertEqual(self.client.get(url, {"fit": "relaxed"}).json()["count"], 1)
+        self.assertEqual(self.client.get(url, {"fit": "slim"}).json()["count"], 0)
+        self.assertEqual(self.client.get(url, {"max_price": 2000}).json()["count"], 0)
+        self.assertEqual(self.client.get(url, {"on_sale": "true"}).json()["count"], 1)
+        self.assertEqual(self.client.get(url, {"search": "dl4478"}).json()["count"], 1)
+
+    def test_lookup_endpoints(self):
+        for name in ("departments", "categories", "fits", "washes"):
+            res = self.client.get(f"/api/v1/catalog/{name}/")
+            self.assertEqual(res.status_code, 200, name)
+            self.assertEqual(len(res.json()), 1, name)
+
+    def test_list_query_count_is_constant(self):
+        for i in range(5):
+            p = make_product_copy(self.product, i)
+            StockItem.objects.create(product=p, waist=30, length=30, quantity=2)
+        with self.assertNumQueries(4):  # count, products, images, stock
+            self.client.get("/api/v1/catalog/products/")
+
+
+def make_product_copy(product, i):
+    return Product.objects.create(
+        code=f"X{i}",
+        name=f"Copy {i}",
+        slug=f"copy-{i}",
+        category=product.category,
+        fit=product.fit,
+        wash=product.wash,
+        price=1000,
+        is_live=True,
+    )

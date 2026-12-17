@@ -28,6 +28,7 @@ urlpatterns = [
     ),
     path("api/v1/core/", include("project.core.api.v1.urls")),
     path("api/v1/users/", include("project.users.api.v1.urls")),
+    path("api/v1/catalog/", include("project.catalog.api.v1.urls")),
     re_path(
         r"^app/confirm-email/(?P<key>[-:\w]+)/$",
         TemplateView.as_view(),
