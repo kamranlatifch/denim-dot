@@ -12,7 +12,6 @@
 .idea/workspace.xml
 .DS_Store
 .git/
-.github/
 .sass-cache
 .vagrant/
 __pycache__
